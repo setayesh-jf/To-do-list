@@ -1,22 +1,21 @@
 package service;
 
 import model.*;
-
-import java.util.Objects;
+import repository.UserRepository;
 
 public final class AuthService {
 
-    private final InMemoryStore store;
+    private final UserRepository userRepository;
 
-    public AuthService(InMemoryStore store) {
-        this.store = Objects.requireNonNull(store);
+    public AuthService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     public User register(String usernameInput, String password) {
 
         Username username = new Username(usernameInput);
 
-        if (store.findUserByUsername(username.value()) != null) {
+        if (userRepository.findByUsername(username.value()).isPresent()) {
             throw new IllegalArgumentException(
                     "This username is already registered"
             );
@@ -27,7 +26,7 @@ public final class AuthService {
 
         User user = new User(username, passwordHash);
 
-        store.saveUser(user);
+        userRepository.save(user);
 
         return user;
     }
@@ -37,8 +36,9 @@ public final class AuthService {
         String normalizedUsername =
                 usernameInput == null ? "" : usernameInput.trim();
 
-        User user =
-                store.findUserByUsername(normalizedUsername);
+        User user = userRepository
+                .findByUsername(normalizedUsername)
+                .orElse(null);
 
         if (user == null ||
                 !user.getPasswordHash().matches(password)) {

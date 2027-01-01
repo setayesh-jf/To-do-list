@@ -21,18 +21,17 @@ public class ConsoleFormatter {
     /**
      * Formats a task list.
      */
-    public String formatTaskList(TaskList list) {
+    public String formatTaskList(TaskList list, int pendingCount) {
         return "List ID: " + list.getId()
                 + " | Name: " + list.getName().value()
-                + " | Pending tasks: " + list.countPendingTasks();
+                + " | Pending tasks: " + pendingCount;
     }
-
     /**
      * Formats task information.
      */
     public String formatTask(Task task) {
         String dueDate = task.getDueDate() == null
-                ? "No due date?"
+                ? "No due date"
                 : task.getDueDate().toString();
 
         return "Task ID: " + task.getId()

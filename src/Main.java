@@ -1,8 +1,14 @@
-
-
 import model.User;
 import service.*;
 import cli.*;
+
+import repository.UserRepository;
+import repository.TaskListRepository;
+import repository.TaskRepository;
+
+import repository.inmemory.InMemoryUserRepository;
+import repository.inmemory.InMemoryTaskListRepository;
+import repository.inmemory.InMemoryTaskRepository;
 
 import java.util.Optional;
 
@@ -12,17 +18,33 @@ public class Main {
 
         ConsoleIO io = new ConsoleIO();
 
-        InMemoryStore store = new InMemoryStore();
+        // Create repository implementations
+        UserRepository userRepository =
+                new InMemoryUserRepository();
 
+        TaskListRepository taskListRepository =
+                new InMemoryTaskListRepository();
+
+        TaskRepository taskRepository =
+                new InMemoryTaskRepository();
+
+        // Inject repositories into services
         AuthService authService =
-                new AuthService(store);
+                new AuthService(userRepository);
 
         TaskListService listService =
-                new TaskListService(store);
+                new TaskListService(
+                        taskListRepository,
+                        taskRepository
+                );
 
         TaskService taskService =
-                new TaskService(store, listService);
+                new TaskService(
+                        taskRepository,
+                        listService
+                );
 
+        // Create CLI components
         AuthMenu authMenu =
                 new AuthMenu(io, authService);
 

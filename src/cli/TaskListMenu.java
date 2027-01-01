@@ -10,6 +10,7 @@ import java.util.Optional;
 public final class TaskListMenu extends AbstractMenu {
 
     private final TaskListService listService;
+    private final ConsoleFormatter formatter = new ConsoleFormatter();
 
     public TaskListMenu(
             ConsoleIO io,
@@ -57,8 +58,6 @@ public final class TaskListMenu extends AbstractMenu {
         io.println("List ID: " + list.getId());
     }
 
-    private final ConsoleFormatter formatter = new ConsoleFormatter();
-
     private void viewLists(User user) {
 
         List<TaskList> lists = listService.getLists(user);
@@ -68,13 +67,14 @@ public final class TaskListMenu extends AbstractMenu {
             return;
         }
 
-
-
         io.println("=== My Task Lists ===");
 
         for (TaskList list : lists) {
 
-            io.println(formatter.formatTaskList(list));
+            int pendingCount =
+                    listService.getPendingTaskCount(user, list.getId());
+
+            io.println(formatter.formatTaskList(list, pendingCount));
         }
     }
 
@@ -93,10 +93,6 @@ public final class TaskListMenu extends AbstractMenu {
         }
 
         TaskList list = selected.get();
-
-        if(!list.isEmpty()){
-            io.println("Only empty task lists can be deleted.");
-        }
 
         if (!io.confirm("Are you sure you want to delete this task list?")) {
             io.println("Deletion cancelled.");
