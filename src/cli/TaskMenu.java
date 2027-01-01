@@ -9,13 +9,15 @@ import java.util.Optional;
 
 public final class TaskMenu extends AbstractMenu {
 
-    private final TaskService taskService;
-    private final TaskListService listService;
+    private final TaskOperations taskService;
+    private final TaskListOperations listService;
+
+    private final ConsoleFormatter formatter = new ConsoleFormatter();
 
     public TaskMenu(
             ConsoleIO io,
-            TaskService taskService,
-            TaskListService listService
+            TaskOperations taskService,
+            TaskListOperations listService
     ) {
         super(io);
         this.taskService = taskService;
@@ -90,8 +92,6 @@ public final class TaskMenu extends AbstractMenu {
 
         io.println("Task added successfully");
     }
-
-    private final ConsoleFormatter formatter = new ConsoleFormatter();
 
     private void viewTasks(User user, TaskList list) {
 
@@ -232,7 +232,7 @@ public final class TaskMenu extends AbstractMenu {
     private LocalDate readDueDate() {
 
         String input = io.readLine(
-                "Due date(YYYY-MM-DD, blank for no due date"
+                "Due date (YYYY-MM-DD, blank for no due date)"
         );
 
         if (input.isBlank()) {
@@ -243,7 +243,7 @@ public final class TaskMenu extends AbstractMenu {
             return LocalDate.parse(input.trim());
         } catch (java.time.format.DateTimeParseException exception) {
             throw new IllegalArgumentException(
-                    "invalid date format. Example: 2027-05-20"
+                    "Invalid date format. Example: 2027-05-20"
             );
         }
     }

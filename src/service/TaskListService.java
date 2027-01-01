@@ -1,13 +1,16 @@
 package service;
 
-import model.*;
+import model.ListName;
+import model.TaskList;
+import model.TaskStatus;
+import model.User;
 import repository.TaskListRepository;
 import repository.TaskRepository;
 
 import java.util.List;
 import java.util.Objects;
 
-public final class TaskListService {
+public final class TaskListService implements TaskListAccess, TaskListOperations {
 
     private final TaskListRepository taskListRepository;
     private final TaskRepository taskRepository;

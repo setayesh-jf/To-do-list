@@ -7,16 +7,16 @@ import java.util.List;
 
 public final class MainMenu extends AbstractMenu {
 
-    private final TaskListService listService;
-    private final TaskService taskService;
+    private final TaskListOperations listService;
+    private final TaskOperations taskService;
 
     private final TaskListMenu taskListMenu;
     private final TaskMenu taskMenu;
 
     public MainMenu(
             ConsoleIO io,
-            TaskListService listService,
-            TaskService taskService
+            TaskListOperations listService,
+            TaskOperations taskService
     ) {
         super(io);
 
