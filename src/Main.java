@@ -32,7 +32,7 @@ public class Main {
         AuthService authService =
                 new AuthService(userRepository);
 
-        TaskListService listService =
+        TaskListService taskListService =
                 new TaskListService(
                         taskListRepository,
                         taskRepository
@@ -41,7 +41,7 @@ public class Main {
         TaskService taskService =
                 new TaskService(
                         taskRepository,
-                        listService
+                        taskListService
                 );
 
         // Create CLI components
@@ -49,7 +49,7 @@ public class Main {
                 new AuthMenu(io, authService);
 
         MainMenu mainMenu =
-                new MainMenu(io, listService, taskService);
+                new MainMenu(io, taskListService, taskService);
 
         io.println("Welcome to the Task Management System.");
 

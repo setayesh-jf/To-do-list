@@ -2,19 +2,19 @@ package cli;
 
 import model.TaskList;
 import model.User;
-import service.TaskListService;
+import service.TaskListOperations;
 
 import java.util.List;
 import java.util.Optional;
 
 public final class TaskListMenu extends AbstractMenu {
 
-    private final TaskListService listService;
+    private final TaskListOperations listService;
     private final ConsoleFormatter formatter = new ConsoleFormatter();
 
     public TaskListMenu(
             ConsoleIO io,
-            TaskListService listService
+            TaskListOperations listService
     ) {
         super(io);
         this.listService = listService;

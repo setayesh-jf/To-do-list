@@ -1,6 +1,12 @@
 package service;
 
-import model.*;
+import model.DueDate;
+import model.Priority;
+import model.Task;
+import model.TaskList;
+import model.TaskStatus;
+import model.TaskTitle;
+import model.User;
 import repository.TaskRepository;
 
 import java.time.LocalDate;
@@ -8,14 +14,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-public final class TaskService {
+public final class TaskService implements TaskOperations {
 
     private final TaskRepository taskRepository;
-    private final TaskListService listService;
+    private final TaskListAccess listService;
 
     public TaskService(
             TaskRepository taskRepository,
-            TaskListService listService
+            TaskListAccess listService
     ) {
         this.taskRepository =
                 Objects.requireNonNull(taskRepository);

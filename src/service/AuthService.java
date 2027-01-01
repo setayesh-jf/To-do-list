@@ -1,9 +1,11 @@
 package service;
 
-import model.*;
+import model.PasswordHash;
+import model.User;
+import model.Username;
 import repository.UserRepository;
 
-public final class AuthService {
+public final class AuthService implements AuthOperations {
 
     private final UserRepository userRepository;
 

@@ -1,15 +1,15 @@
 package cli;
 
 import model.User;
-import service.AuthService;
+import service.AuthOperations;
 
 import java.util.Optional;
 
 public final class AuthMenu extends AbstractMenu {
 
-    private final AuthService authService;
+    private final AuthOperations authService;
 
-    public AuthMenu(ConsoleIO io, AuthService authService) {
+    public AuthMenu(ConsoleIO io, AuthOperations authService) {
         super(io);
         this.authService = authService;
     }
