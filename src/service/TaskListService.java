@@ -1,25 +1,37 @@
 package service;
 
 import model.*;
+import repository.TaskListRepository;
+import repository.TaskRepository;
 
 import java.util.List;
 import java.util.Objects;
 
 public final class TaskListService {
 
-    private final InMemoryStore store;
+    private final TaskListRepository taskListRepository;
+    private final TaskRepository taskRepository;
 
-    public TaskListService(InMemoryStore store) {
-        this.store = Objects.requireNonNull(store);
+    public TaskListService(
+            TaskListRepository taskListRepository,
+            TaskRepository taskRepository
+    ) {
+        this.taskListRepository =
+                Objects.requireNonNull(taskListRepository);
+
+        this.taskRepository =
+                Objects.requireNonNull(taskRepository);
     }
 
+    // Story 4: Create List
     public TaskList createList(User user, String name) {
 
         Objects.requireNonNull(user);
 
         ListName listName = new ListName(name);
 
-        boolean duplicate = store.listsFor(user.getId())
+        boolean duplicate = taskListRepository
+                .findByOwnerId(user.getId())
                 .stream()
                 .anyMatch(list ->
                         list.getName().equals(listName)
@@ -33,35 +45,44 @@ public final class TaskListService {
 
         TaskList list = new TaskList(user.getId(), listName);
 
-        store.saveList(list);
+        taskListRepository.save(list);
 
         return list;
     }
 
+    // Story 5: View Lists
     public List<TaskList> getLists(User user) {
+
         Objects.requireNonNull(user);
 
-        return store.listsFor(user.getId());
+        return taskListRepository.findByOwnerId(user.getId());
     }
 
+    // Story 6: Delete Empty List
     public void deleteEmptyList(User user, String id) {
 
-        TaskList list = findOwnedList(user, id);
+        findOwnedList(user, id);
 
-        if (!list.isEmpty()) {
+        boolean hasTasks = !taskRepository
+                .findByListId(id)
+                .isEmpty();
+
+        if (hasTasks) {
             throw new IllegalStateException(
                     "Only empty task lists can be deleted."
             );
         }
 
-        store.deleteList(id);
+        taskListRepository.deleteById(id);
     }
 
     public TaskList findOwnedList(User user, String id) {
 
         Objects.requireNonNull(user);
 
-        TaskList list = store.findList(id);
+        TaskList list = taskListRepository
+                .findById(id)
+                .orElse(null);
 
         if (list == null ||
                 !list.getOwnerId().equals(user.getId())) {
@@ -70,5 +91,18 @@ public final class TaskListService {
         }
 
         return list;
+    }
+
+    // Story 5: Count Pending Tasks
+    public int getPendingTaskCount(User user, String listId) {
+
+        findOwnedList(user, listId);
+
+        return (int) taskRepository.findByListId(listId)
+                .stream()
+                .filter(task ->
+                        task.getStatus() == TaskStatus.PENDING
+                )
+                .count();
     }
 }

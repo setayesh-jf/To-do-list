@@ -1,6 +1,7 @@
 package service;
 
 import model.*;
+import repository.TaskRepository;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -9,15 +10,18 @@ import java.util.Objects;
 
 public final class TaskService {
 
-    private final InMemoryStore store;
+    private final TaskRepository taskRepository;
     private final TaskListService listService;
 
     public TaskService(
-            InMemoryStore store,
+            TaskRepository taskRepository,
             TaskListService listService
     ) {
-        this.store = Objects.requireNonNull(store);
-        this.listService = Objects.requireNonNull(listService);
+        this.taskRepository =
+                Objects.requireNonNull(taskRepository);
+
+        this.listService =
+                Objects.requireNonNull(listService);
     }
 
     // Story 7: Add Task
@@ -37,7 +41,7 @@ public final class TaskService {
                 dueDate == null ? null : new DueDate(dueDate)
         );
 
-        store.saveTask(task);
+        taskRepository.save(task);
 
         return task;
     }
@@ -47,7 +51,7 @@ public final class TaskService {
 
         listService.findOwnedList(user, listId);
 
-        return store.tasksFor(listId);
+        return taskRepository.findByListId(listId);
     }
 
     // Story 9: Update Task
@@ -61,6 +65,7 @@ public final class TaskService {
         Task task = findOwnedTask(user, taskId);
 
         task.update(title, priority, dueDate);
+        taskRepository.save(task);
     }
 
     // Story 10: Change Task Status
@@ -72,6 +77,7 @@ public final class TaskService {
         Task task = findOwnedTask(user, taskId);
 
         task.changeStatus(newStatus);
+        taskRepository.save(task);
     }
 
     // Story 11: Delete Task
@@ -79,7 +85,7 @@ public final class TaskService {
 
         findOwnedTask(user, taskId);
 
-        store.deleteTask(taskId);
+        taskRepository.deleteById(taskId);
     }
 
     // Story 12: Get Overdue Tasks
@@ -87,7 +93,12 @@ public final class TaskService {
 
         Objects.requireNonNull(user);
 
-        return store.allTasksFor(user.getId())
+        List<String> listIds = listService.getLists(user)
+                .stream()
+                .map(TaskList::getId)
+                .toList();
+
+        return taskRepository.findByListIds(listIds)
                 .stream()
                 .filter(task -> task.isOverdue(LocalDate.now()))
                 .sorted(
@@ -101,7 +112,9 @@ public final class TaskService {
 
         Objects.requireNonNull(user);
 
-        Task task = store.findTask(id);
+        Task task = taskRepository
+                .findById(id)
+                .orElse(null);
 
         if (task == null) {
             throw new IllegalArgumentException("Item not found.");
